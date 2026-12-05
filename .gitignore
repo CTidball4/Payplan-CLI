@@ -221,3 +221,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# PayPlan personal financial data
+budget_data.json
+.venv/

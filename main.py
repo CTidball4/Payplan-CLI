@@ -1,4 +1,5 @@
-from budget import allocate_paycheck
+from budget import allocate_paycheck, money
+from storage import load_settings, save_settings
 
 
 def display_menu():
@@ -11,12 +12,28 @@ def display_menu():
     print("================================")
 
 
+
 def paycheck_menu():
-    """Collect user inputs and display paycheck allocations."""
+    """Collect inputs, calculate allocations, and save settings."""
     try:
-        paycheck = input("Enter your take-home paycheck: $")
-        monthly_bills = input("Enter your total monthly bills: $")
-        weekly_spending = input("Enter your weekly spending allowance: $")
+        settings = load_settings()
+
+        print("\nPress Enter to reuse your saved values.")
+
+        paycheck = money(
+            input(f"Take-home paycheck [${settings['paycheck']}]: $")
+            .strip() or settings["paycheck"]
+        )
+
+        monthly_bills = money(
+            input(f"Monthly bills [${settings['monthly_bills']}]: $")
+            .strip() or settings["monthly_bills"]
+        )
+
+        weekly_spending = money(
+            input(f"Weekly spending [${settings['weekly_spending']}]: $")
+            .strip() or settings["weekly_spending"]
+        )
 
         print("\nSelect your pay frequency:")
         print("1. Weekly")
@@ -31,7 +48,16 @@ def paycheck_menu():
             "4": 12
         }
 
-        choice = input("Enter your choice: ")
+        default_choice = next(
+            (key for key, value in frequencies.items()
+             if value == settings["pay_periods"]),
+            "2"
+        )
+
+        choice = (
+            input(f"Enter your choice [{default_choice}]: ")
+            .strip() or default_choice
+        )
 
         if choice not in frequencies:
             print("Invalid pay frequency.")
@@ -45,6 +71,15 @@ def paycheck_menu():
             weekly_spending,
             pay_periods
         )
+
+        settings.update({
+            "paycheck": str(paycheck),
+            "monthly_bills": str(monthly_bills),
+            "weekly_spending": str(weekly_spending),
+            "pay_periods": pay_periods
+        })
+
+        save_settings(settings)
 
         print("\n================================")
         print("       PAYCHECK ALLOCATION")
@@ -67,9 +102,11 @@ def paycheck_menu():
             print(f"Annual savings:  ${annual_savings:,.2f}")
 
         print("================================")
+        print("Budget settings saved successfully.")
 
-    except ValueError as error:
+    except (ValueError, OSError) as error:
         print(f"\nError: {error}")
+
 
 
 def main():
