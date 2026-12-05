@@ -9,7 +9,9 @@ DEFAULT_SETTINGS = {
     "monthly_bills": "0.00",
     "weekly_spending": "0.00",
     "pay_periods": 26,
-    "recurring_bills": {}
+    "recurring_bills": {},
+    "current_savings": "0.00",
+    "savings_goal": "0.00"
 }
 
 

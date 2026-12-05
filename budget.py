@@ -72,3 +72,29 @@ def total_bills(bills):
         (money(amount) for amount in bills.values()),
         Decimal("0.00")
     )
+
+
+def calculate_savings_goal(current_savings, savings_goal,
+                           savings_per_paycheck):
+    """Calculate the number of paychecks needed to reach a goal."""
+
+    current_savings = money(current_savings)
+    savings_goal = money(savings_goal)
+    savings_per_paycheck = money(savings_per_paycheck)
+
+    remaining = savings_goal - current_savings
+
+    if remaining <= 0:
+        return 0
+
+    if savings_per_paycheck == 0:
+        return None
+
+    paychecks, remainder = divmod(
+        remaining, savings_per_paycheck
+    )
+
+    if remainder > 0:
+        paychecks += 1
+
+    return int(paychecks)

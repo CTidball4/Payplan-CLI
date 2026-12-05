@@ -3,9 +3,11 @@ from budget import (
     money,
     add_bill,
     remove_bill,
-    total_bills
+    total_bills,
+    calculate_savings_goal
 )
 from storage import load_settings, save_settings
+
 
 
 
@@ -18,8 +20,11 @@ def display_menu():
     print("2. Add recurring bill")
     print("3. Remove recurring bill")
     print("4. View monthly bills")
-    print("5. Exit")
+    print("5. Set savings goal")
+    print("6. View savings projection")
+    print("7. Exit")
     print("================================")
+
 
 
 
@@ -213,6 +218,105 @@ def view_bills_menu():
         print(f"\nError: {error}")
 
 
+def set_savings_goal_menu():
+    """Collect and save the user's savings goal."""
+    try:
+        settings = load_settings()
+
+        current = money(
+            input(
+                f"Current savings [${settings['current_savings']}]: $"
+            ).strip() or settings["current_savings"]
+        )
+
+        goal = money(
+            input(
+                f"Savings goal [${settings['savings_goal']}]: $"
+            ).strip() or settings["savings_goal"]
+        )
+
+        if goal == 0:
+            raise ValueError("Savings goal must be greater than zero.")
+
+        settings["current_savings"] = str(current)
+        settings["savings_goal"] = str(goal)
+
+        save_settings(settings)
+
+        print("\nSavings goal saved successfully!")
+        print(f"Current savings: ${current:,.2f}")
+        print(f"Savings goal:    ${goal:,.2f}")
+
+    except (ValueError, OSError) as error:
+        print(f"\nError: {error}")
+
+
+def savings_projection_menu():
+    """Display the user's projected savings timeline."""
+    try:
+        settings = load_settings()
+
+        current = money(settings["current_savings"])
+        goal = money(settings["savings_goal"])
+
+        if goal == 0:
+            print("\nPlease set a savings goal first.")
+            return
+
+        if settings["recurring_bills"]:
+            monthly_bills = total_bills(
+                settings["recurring_bills"]
+            )
+        else:
+            monthly_bills = money(settings["monthly_bills"])
+
+        result = allocate_paycheck(
+            settings["paycheck"],
+            monthly_bills,
+            settings["weekly_spending"],
+            settings["pay_periods"]
+        )
+
+        savings = max(money(0), result["savings"])
+
+        paychecks = calculate_savings_goal(
+            current, goal, savings
+        )
+
+        remaining = max(money(0), goal - current)
+        progress = min(100, current / goal * 100)
+
+        print("\n================================")
+        print("       SAVINGS PROJECTION")
+        print("================================")
+        print(f"Current savings:       ${current:,.2f}")
+        print(f"Savings goal:          ${goal:,.2f}")
+        print(f"Remaining savings:     ${remaining:,.2f}")
+        print(f"Goal progress:         {progress:.1f}%")
+        print(f"Savings per paycheck:  ${savings:,.2f}")
+
+        if paychecks == 0:
+            print("\nCongratulations! Goal reached!")
+
+        elif paychecks is None:
+            print("\nNo available savings per paycheck.")
+            print("Update your paycheck allocation to make progress.")
+
+        else:
+            months = paychecks * 12 / settings["pay_periods"]
+            projected_balance = current + savings * paychecks
+
+            print("--------------------------------")
+            print(f"Paychecks remaining:   {paychecks}")
+            print(f"Estimated months:      {months:.1f}")
+            print(f"Projected balance:     ${projected_balance:,.2f}")
+
+        print("================================")
+
+    except (ValueError, OSError) as error:
+        print(f"\nError: {error}")
+
+
 
 
 def main():
@@ -234,16 +338,17 @@ def main():
             view_bills_menu()
 
         elif choice == "5":
+            set_savings_goal_menu()
+
+        elif choice == "6":
+            savings_projection_menu()
+
+        elif choice == "7":
             print("Thank you for using PayPlan!")
             break
 
         else:
             print("Invalid option. Please try again.")
-
-
-if __name__ == "__main__":
-    main()
-
 
 
 if __name__ == "__main__":
