@@ -8,7 +8,8 @@ DEFAULT_SETTINGS = {
     "paycheck": "0.00",
     "monthly_bills": "0.00",
     "weekly_spending": "0.00",
-    "pay_periods": 26
+    "pay_periods": 26,
+    "recurring_bills": {}
 }
 
 

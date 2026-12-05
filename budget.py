@@ -36,3 +36,39 @@ def allocate_paycheck(paycheck, monthly_bills, weekly_spending, pay_periods=26):
         "checking": checking,
         "savings": savings
     }
+
+
+def add_bill(bills, name, amount):
+    """Add a recurring bill to the budget."""
+    name = name.strip().lower()
+
+    if not name:
+        raise ValueError("Bill name cannot be empty.")
+
+    if name in bills:
+        raise ValueError("A bill with this name already exists.")
+
+    amount = money(amount)
+
+    return {**bills, name: str(amount)}
+
+
+def remove_bill(bills, name):
+    """Remove a recurring bill from the budget."""
+    name = name.strip().lower()
+
+    if name not in bills:
+        raise ValueError("Bill not found.")
+
+    updated_bills = bills.copy()
+    del updated_bills[name]
+
+    return updated_bills
+
+
+def total_bills(bills):
+    """Calculate total monthly recurring expenses."""
+    return sum(
+        (money(amount) for amount in bills.values()),
+        Decimal("0.00")
+    )
